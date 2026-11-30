@@ -309,6 +309,69 @@ function getVisiblePlans() {
   });
 }
 
+function createPlanCard(plan) {
+
+  const card = document.createElement("li");
+  card.className = plan.cancelled
+    ? "plan-card is-cancelled"
+    : "plan-card";
+
+    const top = document.createElement("div");
+    top.className = "plan-card-top";
+  const state = createText(
+    "span",
+    "plan-state",
+    plan.cancelled ? "취소됨" : "저장됨"
+  );
+  top.append(state);
+
+  const date = new Date(plan.createdAt);
+  if (!Number.isNaN(date.getTime())) {
+    const dateText = new Intl.DateTimeFormat("ko-KR", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    }).format(date);
+    top.append(createText("time", "plan-date", dateText));
+  }
+
+  const icon = createText("span", "plan-card-icon", "↗");
+  icon.setAttribute("aria-hidden", "true");
+  card.append(top, icon);
+  card.append(createText("h3", "plan-title", plan.title));
+  card.append(
+    createText(
+      "p",
+      "plan-meta",
+      plan.duration + "분 연습 · " + qnaText(plan)
+    ));
+
+  const actions = document.createElement("div");
+  actions.className = "plan-actions";
+
+  const openButton = createText(
+    "button",
+    "button button-secondary",
+    "내용 보기"
+  );
+  openButton.type = "button";
+  openButton.dataset.action = "open";
+  openButton.dataset.id = plan.id;
+
+  const toggleButton = createText(
+    "button",
+    "button button-text",
+    plan.cancelled ? "취소 되돌리기" : "계획 취소하기"
+  );
+  toggleButton.type = "button";
+  toggleButton.dataset.action = "toggle";
+  toggleButton.dataset.id = plan.id;
+
+  actions.append(openButton, toggleButton);
+  card.append(actions);
+  return card;
+}
+
 function renderPlans() {
   const visiblePlans = getVisiblePlans();
 
@@ -333,8 +396,6 @@ function renderPlans() {
     emptyAction.href = filtered ? "#archive" : "#planner";
   }
 
-
-
   planCount.textContent = String(visiblePlans.length);
   planCount.setAttribute(
     "aria-label",
@@ -342,31 +403,7 @@ function renderPlans() {
   );
 
   visiblePlans.forEach((plan) => {
-    const card = document.createElement("li");
-    card.className = `plan-card${plan.cancelled ? " is-cancelled" : ""}`;
-    const top = document.createElement("div");
-    top.className = "plan-card-top";
-    top.append(createText("span", "plan-state", plan.cancelled ? "취소됨" : "저장됨"));
-    const date = new Date(plan.createdAt);
-    if (!Number.isNaN(date.getTime())) {
-      top.append(createText("time", "plan-date", new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric" }).format(date)));
-    }
-    card.append(top);
-    card.append(createText("h3", "plan-title", plan.title));
-    card.append(createText("p", "plan-meta", `${plan.duration}분 연습 · ${qnaText(plan)}`));
-    const actions = document.createElement("div");
-    actions.className = "plan-actions";
-    const openButton = createText("button", "button button-secondary", "내용 보기");
-    openButton.type = "button";
-    openButton.dataset.action = "open";
-    openButton.dataset.id = plan.id;
-    const toggleButton = createText("button", "button button-text", plan.cancelled ? "취소 되돌리기" : "계획 취소하기");
-    toggleButton.type = "button";
-    toggleButton.dataset.action = "toggle";
-    toggleButton.dataset.id = plan.id;
-    actions.append(openButton, toggleButton);
-    card.append(actions);
-    planList.append(card);
+    planList.append(createPlanCard(plan));
   });
 }
 
@@ -413,6 +450,7 @@ planList.addEventListener("click", (event) => {
     return;
   }
 
+  if (button.dataset.action !== "toggle") return;
   const wasCancelled = plan.cancelled;
   plan.cancelled = !wasCancelled;
   const persisted = savePlans();
@@ -421,10 +459,10 @@ planList.addEventListener("click", (event) => {
     ? `‘${plan.title}’ 계획을 ${wasCancelled ? "다시 사용할 수 있습니다" : "취소했습니다"}.`
     : "상태를 현재 화면에서 바꿨지만, 브라우저 저장 공간을 사용할 수 없어 새로고침하면 사라질 수 있습니다.";
   const nextButton = [...planList.querySelectorAll('button[data-action="toggle"]')].find((item) => item.dataset.id === plan.id);
- const selectedFilter = document.querySelector(
-  '.fileter-button[aria-pressed="true"]'
- );
- (nextButton || selectedFilter)?.focus();
+  const selectedFilter = document.querySelector(
+    '.filter-button[aria-pressed="true"]'
+  );
+  (nextButton || selectedFilter)?.focus();
 });
 
 document.querySelector("#dialog-close").addEventListener("click", () => planDialog.close());
