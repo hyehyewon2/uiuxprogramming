@@ -399,8 +399,22 @@ window.addEventListener("scroll", requestNavUpdate, { passive: true });
 window.addEventListener("resize", requestNavUpdate);
 updateCurrentNav();
 
+let menuOpenScrollY = 0;
+
+function closeMenu() {
+  mainNav.classList.remove("is-open");
+  menuToggle.textContent = "메뉴 열기";
+  menuToggle.setAttribute("aria-expanded", "false");
+}
+
+window.addEventListener("scroll", () => {
+  if (!mainNav.classList.contains("is-open")) return;
+  if (Math.abs(window.scrollY - menuOpenScrollY) > 30) closeMenu();
+}, { passive: true });
+
 menuToggle.addEventListener("click", () => {
   const isOpen = mainNav.classList.toggle("is-open");
+  menuOpenScrollY = window.scrollY;
 
   menuToggle.textContent = isOpen ? "메뉴 닫기" : "메뉴 열기"
   menuToggle.setAttribute("aria-expanded", String(isOpen));
