@@ -85,7 +85,7 @@ function updateTitleExperience() {
   const valid = titleInput.value.trim().length >= 2;
   const hasError = titleInput.getAttribute("aria-invalid") === "true";
 
-  titleCount.textContent = length + "/ 60자";
+  titleCount.textContent = `${length} / 60자`;
   titleField.classList.toggle("has-error", hasError);
   titleField.classList.toggle("is-valid", valid && !hasError);
   titleHelp.textContent = hasError
@@ -365,29 +365,38 @@ function createText(tag, className, content) {
   return element;
 }
 
+const navSections = [...navLinks].map((link) => document.querySelector(link.getAttribute("href")));
+let navTicking = false;
+
 function updateCurrentNav() {
-  const currentHash = window.location.hash;
-
-  navLinks.forEach((link) => {
-    const current = currentHash
-      ? link.getAttribute("href") === currentHash
-      : link === navLinks[0];
-
-    link.classList.toggle("is-current", current);
-
-    if (current) {
-      link.setAttribute("aria-current", "page");
-    } else {
-      link.removeAttribute("aria-current");
-    }
+  navTicking = false;
+  const line = window.innerHeight * 0.35;
+  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  let currentIndex = -1;
+  navSections.forEach((section, index) => {
+    if (section && section.getBoundingClientRect().top <= line) currentIndex = index;
   });
-const currentLink = document.querySelector('.main-nav a[aria-current="page"]');
-const pageName = currentLink ? currentLink.textContent.trim() : "홈";
-document.title = pageName + " | PUBL UP";
+  if (atBottom && navSections.length) currentIndex = navSections.length - 1;
 
+  navLinks.forEach((link, index) => {
+    const current = index === currentIndex;
+    link.classList.toggle("is-current", current);
+    if (current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+
+  const pageName = currentIndex >= 0 ? navLinks[currentIndex].textContent.trim() : "홈";
+  document.title = pageName + " | PUBL UP";
 }
 
-window.addEventListener("hashchange", updateCurrentNav);
+function requestNavUpdate() {
+  if (navTicking) return;
+  navTicking = true;
+  window.requestAnimationFrame(updateCurrentNav);
+}
+
+window.addEventListener("scroll", requestNavUpdate, { passive: true });
+window.addEventListener("resize", requestNavUpdate);
 updateCurrentNav();
 
 menuToggle.addEventListener("click", () => {
@@ -571,6 +580,21 @@ planList.addEventListener("click", (event) => {
   archiveStatus.textContent = persisted
     ? `‘${plan.title}’ 계획을 ${wasCancelled ? "다시 사용할 수 있습니다" : "취소했습니다"}.`
     : "상태를 현재 화면에서 바꿨지만, 브라우저 저장 공간을 사용할 수 없어 새로고침하면 사라질 수 있습니다.";
+  if (persisted && !wasCancelled) {
+    const undoButton = createText("button", "undo-button", "되돌리기");
+    undoButton.type = "button";
+    undoButton.addEventListener("click", () => {
+      plan.cancelled = false;
+      const restored = savePlans();
+      renderPlans();
+      archiveStatus.textContent = restored
+        ? `‘${plan.title}’ 계획을 다시 사용할 수 있습니다.`
+        : "상태를 현재 화면에서 바꿨지만, 브라우저 저장 공간을 사용할 수 없어 새로고침하면 사라질 수 있습니다.";
+      const restoredButton = [...planList.querySelectorAll('button[data-action="toggle"]')].find((item) => item.dataset.id === plan.id);
+      (restoredButton || document.querySelector('.filter-button[aria-pressed="true"]'))?.focus();
+    });
+    archiveStatus.append(" ", undoButton);
+  }
   const nextButton = [...planList.querySelectorAll('button[data-action="toggle"]')].find((item) => item.dataset.id === plan.id);
   const selectedFilter = document.querySelector(
     '.filter-button[aria-pressed="true"]'
@@ -582,10 +606,27 @@ document.querySelector("#dialog-close").addEventListener("click", () => planDial
 document.querySelector("#dialog-done").addEventListener("click", () => planDialog.close());
 
 const themeButton = document.querySelector("#theme-button");
-themeButton.addEventListener("click", () => {
-  const dark = document.body.classList.toggle("dark");
+const themeKey = "rehear-theme-v1";
+
+function applyTheme(dark) {
+  document.body.classList.toggle("dark", dark);
   themeButton.textContent = dark ? "라이트 모드" : "다크 모드";
   themeButton.setAttribute("aria-pressed", String(dark));
+}
+
+function readSavedTheme() {
+  try { return localStorage.getItem(themeKey); }
+  catch { return null; }
+}
+
+const savedTheme = readSavedTheme();
+applyTheme(savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+themeButton.addEventListener("click", () => {
+  const dark = !document.body.classList.contains("dark");
+  applyTheme(dark);
+  try { localStorage.setItem(themeKey, dark ? "dark" : "light"); }
+  catch { }
 });
 
 renderPlans();
