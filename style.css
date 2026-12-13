@@ -146,7 +146,13 @@ border:1px solid var(--line);
 border-radius: 12px;background-color: var(--surface-soft);
 }
 
-.draft-notice p{margin: 0;}
+.draft-notice p{margin: 0;word-break: keep-all;}
+.draft-notice:has(#draft-discard:not([hidden])){align-items: center;border-color: var(--periwinkle);background-color: var(--lavender);}
+.draft-notice:has(#draft-discard:not([hidden])) p{color: var(--ink);font-weight: 700;}
+#draft-discard{flex: none;white-space: nowrap;border-color: var(--danger);background: var(--danger);color: #fff;}
+#draft-discard:hover{border-color: #8f2235;background: #8f2235;color: #fff;}
+body.dark #draft-discard{color: #2a0710;}
+body.dark #draft-discard:hover{border-color: #ffc2cc;background: #ffc2cc;color: #2a0710;}
 .draft-notice:has(p:empty){margin-top: 0;padding: 0;border: 0;}
 .progress { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; margin: 0; border-bottom: 1px solid var(--line); list-style: none; }
 .progress-item { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 78px; border-right: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 700; }

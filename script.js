@@ -205,7 +205,7 @@ function restoreDraft() {
   if (step === 3) updateSummary();
   showStep(step, false);
   draftStatus.textContent =
-    `작성 내용을 불러왔어요. ${step}단계부터 이어서 작성하세요.`;
+    `작성 내용을 불러왔어요. ${step}단계부터 이어서 작성하거나, 새로 쓰려면 '처음부터 입력하기'를 누르세요.`;
     draftDiscard.hidden = false;
 }
 restoreDraft();
