@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="과제 제목과 연습 시간을 정하고 연습 계획을 보관하는 퍼블리싱 성장 서비스 수업용 프로토타입">
-  <title>ui/ux 프로그래밍 12주차 과제</title>
+  <title>ui/ux 프로그래밍 13주차 과제</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,7 +15,13 @@
   <a class="skip-link" href="#top">본문바로가기</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="퍼블리싱 성장 서비스 맨 위로"><img src="assets/images/rehear-wordmark.png" alt="퍼블리싱 성장 서비스" width="512" height="124"></a>
+      <a class="brand" href="#top">
+        <img class="brand-logo brand-logo-light" src="assets/images/logo.png" alt="PUBL UP 퍼블리싱 성장 서비스" width="149" height="42">
+        <img class="brand-logo brand-logo-dark" src="assets/images/logo-white.png" alt="PUBL UP 퍼블리싱 성장 서비스" width="149" height="42">
+      </a>
+      <a class="sidebar-cta" href="#planner">
+        <span aria-hidden="true">+</span> 새 계획 만들기
+      </a>
     <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="main-nav"
     aria-expanded="false">메뉴 열기</button>
       <nav aria-label="주요 메뉴" id="main-nav" class="main-nav">
@@ -41,7 +47,7 @@
         <p class="hero-note">수업용 중간 프로토타입입니다. 코드 분석과 실제 과제 연습은 시작되지 않습니다.</p>
       </div>
       <figure class="hero-image">
-        <img src="./assetes/images/code.jpeg" alt="코드를 작성하며 퍼블리싱을 연습하는 장면" width="1920" height="1080">
+        <img src="assets/images/code.jpeg" alt="코드가 띄워진 모니터 앞에서 키보드로 코딩하는 모습" width="736" height="736">
         <figcaption>퍼블리싱 성장 서비스 콘셉트 이미지</figcaption>
       </figure>
     </section>
@@ -69,6 +75,13 @@
           <li class="progress-item"><span>2</span> 연습 조건</li>
           <li class="progress-item"><span>3</span> 내용 확인</li>
         </ol>
+        <div class="draft-notice">
+          <p id="draft-status" role="status" aria-live="polite"></p>
+          <button id="draft-discard" type="button"
+            class="button button-secondary" hidden>
+            처음부터 입력하기
+          </button>
+        </div>
         <form id="plan-form" novalidate>
           <div class="flow-step" data-step="1">
             <p class="step-kicker">STEP 01 / 과제 정보</p>
@@ -192,6 +205,6 @@
     <button id="dialog-done" class="button button-primary" type="button">확인했어요</button>
   </dialog>
 
-  <footer class="site-footer"><div class="container"><span class="brand"><img src="assets/images/rehear-wordmark.png" alt="퍼블리싱 성장 서비스" width="512" height="124"></span><small>퍼블리싱 연습 계획 프로토타입 · 2026</small></div></footer>
+  <footer class="site-footer"><div class="container"><span class="brand"><img class="brand-logo brand-logo-light" src="assets/images/logo.png" alt="PUBL UP 퍼블리싱 성장 서비스" width="149" height="42"><img class="brand-logo brand-logo-dark" src="assets/images/logo-white.png" alt="PUBL UP 퍼블리싱 성장 서비스" width="149" height="42"></span><small>퍼블리싱 연습 계획 프로토타입 · 2026</small></div></footer>
 </body>
 </html>
